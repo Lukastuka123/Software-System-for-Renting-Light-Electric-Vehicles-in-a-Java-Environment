@@ -1,0 +1,15 @@
+# Build artifacts
+*/build/
+*/dist/
+
+# NetBeans private settings (per-machine, not project source)
+*/nbproject/private/
+
+# Compiled classes
+*.class
+
+# JVM crash / replay logs
+*.log
+
+# Local DB credentials (do not commit real passwords)
+*/config/config.properties

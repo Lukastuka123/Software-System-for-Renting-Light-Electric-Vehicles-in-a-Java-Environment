@@ -1,0 +1,138 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package model;
+
+import java.io.Serializable;
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ *
+ * @author lukak
+ */
+public class Mesto implements ApstraktnaDomenskaKlasa{
+    
+    private int idMesto;
+    private String naziv;
+    private String postanskiBroj;
+
+    public Mesto() {
+    }
+
+    public Mesto(int idMesto, String naziv, String postanskiBroj) {
+        this.idMesto = idMesto;
+        this.naziv = naziv;
+        this.postanskiBroj = postanskiBroj;
+    }
+    
+
+    public int getIdMesto() {
+        return idMesto;
+    }
+
+    public void setIdMesto(int idMesto) {
+        this.idMesto = idMesto;
+    }
+
+    public String getNaziv() {
+        return naziv;
+    }
+
+    public void setNaziv(String naziv) {
+        this.naziv = naziv;
+    }
+
+    public String getPostanskiBroj() {
+        return postanskiBroj;
+    }
+
+    public void setPostanskiBroj(String postanskiBroj) {
+        this.postanskiBroj = postanskiBroj;
+    }
+
+    @Override
+    public String toString() {
+        return naziv + " " + postanskiBroj;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 7;
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final Mesto other = (Mesto) obj;
+        if (!Objects.equals(this.naziv, other.naziv)) {
+            return false;
+        }
+        return Objects.equals(this.postanskiBroj, other.postanskiBroj);
+    }
+
+    
+
+    @Override
+    public String vratiNazivTabele() {
+        return "Mesto";
+    }
+
+    @Override
+    public List<ApstraktnaDomenskaKlasa> vratiListu(ResultSet rs) throws Exception {
+        List<ApstraktnaDomenskaKlasa> mesta = new ArrayList<>();
+        
+        while(rs.next()){
+            int id = rs.getInt("mesto.idMesto");
+            String naziv = rs.getString("mesto.naziv");
+            String postanskiBroj = rs.getString("mesto.postanskiBroj");
+            
+            Mesto mesto = new Mesto(id, naziv, postanskiBroj);
+            mesta.add(mesto);
+        }
+        
+        
+        return mesta;
+    }
+
+    @Override
+    public String vratiKoloneZaUbacivanje() {
+        return "naziv,postanskiBroj";
+    }
+
+    @Override
+    public String vratiVrednostiZaUbacivanje() {
+        return "'" + naziv + "','" + postanskiBroj + "'";
+    }
+
+    @Override
+    public String vratiPrimarniKljuc() {
+        return "mesto.idMesto = " + idMesto;
+    }
+
+    @Override
+    public ApstraktnaDomenskaKlasa vratiObjekatIzRS(ResultSet rs) throws Exception {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public String vratiVrednostiZaIzmenu() {
+        return "naziv ='" + naziv + "',postanskiBroj ='" + postanskiBroj + "'";
+    }
+    
+    
+}
+
+
