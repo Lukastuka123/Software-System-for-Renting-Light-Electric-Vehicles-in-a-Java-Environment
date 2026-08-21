@@ -154,36 +154,7 @@ public class Controller {
         operacija.izvrsi(i, null);
     }
 
-    public void dodajStavkeIznajmljivanja(List<StavkaIznajmljivanja> stavkeIznajmljivanja) throws Exception {
-        
-        Statement st = DbConnectionFactory.getInstance().getConnection().createStatement();
-        st.executeUpdate("ALTER TABLE stavkaiznajmljivanja AUTO_INCREMENT = 1");
-        DodajStavkuIznajmljivanjaOperacija operacija = new DodajStavkuIznajmljivanjaOperacija();
-        for (StavkaIznajmljivanja stavka : stavkeIznajmljivanja) {
-            System.out.println(stavka);
-            operacija.izvrsi(stavka, null);
-        }
-    }
-
-    public int vratiSledeciIdIznajmljivanja() throws SQLException {
-        int id = -1;
-        String upit = "select MAX(idIznajmljivanje) as max_id from iznajmljivanje";
-        Statement st = DbConnectionFactory.getInstance().getConnection().createStatement();
-        ResultSet rs = st.executeQuery(upit);
-        
-        if(rs.next())
-            id = rs.getInt("max_id");
-        
-        return id;
-        
-    }
-
-    public void pobrisiSveStavke(int iznajmljivanje) throws SQLException{
-        String upit = "Delete from stavkaiznajmljivanja where iznajmljivanje = " + iznajmljivanje;
-        Statement st = DbConnectionFactory.getInstance().getConnection().createStatement();
-        st.executeUpdate(upit);
-        st.executeUpdate("ALTER TABLE stavkaiznajmljivanja AUTO_INCREMENT = 1");
-    }
+   
     
     public void izmeniIznajmljivanje(Iznajmljivanje i) throws Exception {
         IzmeniIznajmljivanjeOperacija operacija = new IzmeniIznajmljivanjeOperacija();

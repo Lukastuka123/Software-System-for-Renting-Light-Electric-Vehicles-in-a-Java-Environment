@@ -13,13 +13,17 @@ import operacija.ApstraktnaGenerickaOperacija;
  */
 public class DodajStavkuIznajmljivanjaOperacija extends ApstraktnaGenerickaOperacija {
 
+    private int rb = 0;
     @Override
     protected void preduslovi(Object objekat) throws Exception {
     }
 
     @Override
     protected void izvrsiOperaciju(Object objekat, String kljic) throws Exception {
-        broker.add((StavkaIznajmljivanja)objekat);
+         rb = broker.add((StavkaIznajmljivanja)objekat);
     }
     
+    public int getRb(){
+        return rb;
+    }
 }

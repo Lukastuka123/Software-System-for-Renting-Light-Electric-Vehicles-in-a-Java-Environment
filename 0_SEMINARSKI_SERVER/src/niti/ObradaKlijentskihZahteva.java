@@ -28,9 +28,8 @@ import model.PoslovniPartner;
 import model.StavkaIznajmljivanja;
 import model.Zaposleni;
 
+public class ObradaKlijentskihZahteva extends Thread {
 
-public class ObradaKlijentskihZahteva extends Thread{
-    
     private Socket s;
     private Posiljalac posiljalac;
     private Primalac primalac;
@@ -43,53 +42,51 @@ public class ObradaKlijentskihZahteva extends Thread{
         posiljalac = new Posiljalac(s);
         primalac = new Primalac(s);
     }
-    
-    
-    
+
     @Override
     public void run() {
-        while(!kraj){
+        while (!kraj) {
             try {
-                
+
                 Zahtev zahtev = (Zahtev) primalac.primi();
                 Odgovor odgovor = new Odgovor();
-                
+
                 if (zahtev == null) {
                     System.out.println("Klijent diskonektovan.");
                     prekiniNit();
                     break;
                 }
-                
+
                 switch (zahtev.getOperacija()) {
                     case LOGIN:
-                        
-                        zaposleni = (Zaposleni)zahtev.getParametar();
-                        if(server.Server.getInstance().getKlijenti().contains(this)){
+
+                        zaposleni = (Zaposleni) zahtev.getParametar();
+                        if (server.Server.getInstance().getKlijenti().contains(this)) {
                             System.out.println("da");
                             odgovor.setOdgovor(new Zaposleni());
-                        }
-                        else{
-                        zaposleni = Controller.getInstance().login(zaposleni);
-                        if(zaposleni!=null)
-                            server.Server.getInstance().getKlijenti().add(this);
-                        main.Main.sf.pripremiTabelu();
-                        odgovor.setOdgovor(zaposleni);
+                        } else {
+                            zaposleni = Controller.getInstance().login(zaposleni);
+                            if (zaposleni != null) {
+                                server.Server.getInstance().getKlijenti().add(this);
+                            }
+                            main.Main.sf.pripremiTabelu();
+                            odgovor.setOdgovor(zaposleni);
                         }
                         break;
-                    
+
                     case UCITAJ_POSLOVNE_PARTNERE:
                         List<PoslovniPartner> poslovniPartneri = new ArrayList<>();
                         poslovniPartneri = Controller.getInstance().ucitajPoslovnePartnere();
-                        
+
                         odgovor.setOdgovor(poslovniPartneri);
                         break;
                     case OBRISI_POSLOVNOG_PARTNERA:
                         PoslovniPartner poslovniPartner = (PoslovniPartner) zahtev.getParametar();
-                        try{
+                        try {
                             Controller.getInstance().obrisiPoslovnogPartnera(poslovniPartner);
                             odgovor.setOdgovor(null);
 
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             e = new Exception(e.getMessage() + "poslovnog partnera");
                             odgovor.setOdgovor(e);
                         }
@@ -99,48 +96,48 @@ public class ObradaKlijentskihZahteva extends Thread{
                         odgovor.setOdgovor(mesta);
                         break;
                     case DODAJ_POSLOVNOG_PARTNERA:
-                        try{
+                        try {
                             PoslovniPartner partner = (PoslovniPartner) zahtev.getParametar();
                             Controller.getInstance().dodajPoslovnogPartnera(partner);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             odgovor.setOdgovor(e);
                         }
                         break;
                     case AZURIRAJ_POSLOVNOG_PARTNERA:
-                        try{
+                        try {
                             PoslovniPartner partner = (PoslovniPartner) zahtev.getParametar();
                             Controller.getInstance().izmeniPoslovnogPartnera(partner);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             odgovor.setOdgovor(e);
                         }
                         break;
                     case OBRISI_MESTO:
-                        try{
+                        try {
                             Mesto mesto = (Mesto) zahtev.getParametar();
                             Controller.getInstance().obrisiMesto(mesto);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             Exception ex = new Exception(e.getMessage() + "mesto.");
                             odgovor.setOdgovor(ex);
                         }
                         break;
                     case DODAJ_MESTO:
-                        try{
+                        try {
                             Mesto m = (Mesto) zahtev.getParametar();
                             Controller.getInstance().dodajMesto(m);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             odgovor.setOdgovor(e);
                         }
                         break;
                     case AZURIRAJ_MESTO:
-                        try{
+                        try {
                             Mesto mesto = (Mesto) zahtev.getParametar();
                             Controller.getInstance().izmeniMesto(mesto);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             odgovor.setOdgovor(e);
                         }
                         break;
@@ -149,35 +146,35 @@ public class ObradaKlijentskihZahteva extends Thread{
                         odgovor.setOdgovor(vozila);
                         break;
                     case DODAJ_ELEKTRICNO_VOZILO:
-                        try{
+                        try {
                             ElektricnoVozilo vozilo = (ElektricnoVozilo) zahtev.getParametar();
                             Controller.getInstance().dodajElektricnoVozilo(vozilo);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             odgovor.setOdgovor(e);
                         }
                         break;
                     case OBRISI_ELEKTRICNO_VOZILO:
-                        try{
+                        try {
                             ElektricnoVozilo vozilo = (ElektricnoVozilo) zahtev.getParametar();
                             Controller.getInstance().obrisiElektricnoVozilo(vozilo);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             Exception ex = new Exception(e.getMessage() + "elektricno vozilo");
                             odgovor.setOdgovor(ex);
                         }
                         break;
                     case IZMENI_ELEKTRICNO_VOZILO:
-                        try{
+                        try {
                             ElektricnoVozilo vozilo = (ElektricnoVozilo) zahtev.getParametar();
                             Controller.getInstance().izmeniElektricnoVozilo(vozilo);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             odgovor.setOdgovor(e);
                         }
                         break;
                     case PRETRAZI_ELEKTRICNA_VOZILA:
-                        String dodatakUpita = (String)zahtev.getParametar();
+                        String dodatakUpita = (String) zahtev.getParametar();
                         List<ElektricnoVozilo> novaVozila = Controller.getInstance().pretraziElektricnaVozila(dodatakUpita);
                         odgovor.setOdgovor(novaVozila);
                         break;
@@ -189,31 +186,35 @@ public class ObradaKlijentskihZahteva extends Thread{
                         }
                         break;
                     case UCITAJ_STAVKE_RACUNA:
-                        Iznajmljivanje iznajmljivanje = (Iznajmljivanje)zahtev.getParametar();
+                        Iznajmljivanje iznajmljivanje = (Iznajmljivanje) zahtev.getParametar();
                         List<StavkaIznajmljivanja> stavke = Controller.getInstance().ucitajStavkeIznajmljivanja(iznajmljivanje);
                         odgovor.setOdgovor(stavke);
                         break;
                     case DODAJ_IZNAJMLJIVANJE:
-                        try{
+                        try {
                             Iznajmljivanje i = (Iznajmljivanje) zahtev.getParametar();
                             Controller.getInstance().dodajIznajmljivanje(i);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                        } catch (Exception e) {
                             System.out.println(e.getMessage());
                             odgovor.setOdgovor(e);
                         }
                         break;
                     case IZMENI_IZNAJMLJIVANJE:
-                        try{
+                        try {
                             Iznajmljivanje i = (Iznajmljivanje) zahtev.getParametar();
                             Zaposleni trenutni = i.getZaposleni();
-                            if(!trenutni.getIme().equals(zaposleni.getIme())){
-                                odgovor.setOdgovor(null);
+
+                            if (!trenutni.getIme().equals(zaposleni.getIme())) {
+
+                                odgovor.setOdgovor(new Exception("MOZES SAMO IZMENITI IZNAJMLJIVANJA KOJE SI TI KREIRAO"));
                                 break;
                             }
+                           
                             Controller.getInstance().izmeniIznajmljivanje(i);
                             odgovor.setOdgovor(null);
-                        }catch(Exception e){
+                            
+                        } catch (Exception e) {
                             System.out.println(e);
                             odgovor.setOdgovor(e);
                         }
@@ -230,16 +231,15 @@ public class ObradaKlijentskihZahteva extends Thread{
                     default:
                         System.out.println("greska kod switcha okz");
                 }
-                
+
                 posiljalac.posalji(odgovor);
-            }
-            catch (Exception ex) {
-                prekiniNit();  
+            } catch (Exception ex) {
+                prekiniNit();
             }
         }
-    }   
-    
-    public void prekiniNit(){
+    }
+
+    public void prekiniNit() {
         kraj = true;
         try {
             server.Server.getInstance().getKlijenti().remove(this);
@@ -281,7 +281,4 @@ public class ObradaKlijentskihZahteva extends Thread{
         this.ulogovan = ulogovan;
     }
 
-    
-    
 }
-

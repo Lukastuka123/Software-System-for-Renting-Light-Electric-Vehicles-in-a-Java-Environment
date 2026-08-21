@@ -30,7 +30,7 @@ public class Konfiguracija {
     private Konfiguracija(){
         try {
             konfiguracija = new Properties();
-            konfiguracija.load(new FileInputStream("C:\\Users\\lukak\\Documents\\NetBeansProjects\\0_SEMINARSKI_SERVER\\config\\config.properties"));
+            konfiguracija.load(new FileInputStream("C:\\Users\\lukak\\Documents\\NetBeansProjects\\0_SEMINARSKI\\0_SEMINARSKI_SERVER\\config\\config.properties"));
         } catch (FileNotFoundException ex) {
             ex.printStackTrace();
         } catch (IOException ex) {

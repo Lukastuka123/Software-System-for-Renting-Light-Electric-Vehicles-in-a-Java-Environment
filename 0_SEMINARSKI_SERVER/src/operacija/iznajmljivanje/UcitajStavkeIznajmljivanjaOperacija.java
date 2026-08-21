@@ -25,7 +25,7 @@ public class UcitajStavkeIznajmljivanjaOperacija extends ApstraktnaGenerickaOper
     @Override
     protected void izvrsiOperaciju(Object objekat, String kljic) throws Exception {
         stavke = broker.getAll(new StavkaIznajmljivanja(), " join elektricnovozilo on stavkaiznajmljivanja.vozilo = elektricnovozilo.idVozila "
-                + " join iznajmljivanje on(stavkaiznajmljivanja.iznajmljivanje = iznajmljivanje.idIznajmljivanje)" + 
+                + " join iznajmljivanje on(stavkaiznajmljivanja.iznajmljivanje = iznajmljivanje.idIznajmljivanje) JOIN zaposleni ON(iznajmljivanje.zaposleni = zaposleni.idZaposleni)" + 
                 " where iznajmljivanje = " + kljic );
         System.out.println("da");
         System.out.println(stavke.size());

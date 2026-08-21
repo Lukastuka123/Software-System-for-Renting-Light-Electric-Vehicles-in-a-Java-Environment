@@ -70,16 +70,13 @@ public class PrikazIznajmljivanjaController {
                     ModelTabeleIznejmljivanje model = (ModelTabeleIznejmljivanje) forma.getjTableIznajmljivanja().getModel();
                     Iznajmljivanje iznajmljivanje = model.getIznajmljivanja().get(red);
                     List<StavkaIznajmljivanja> stavke = komunikacija.Komunikacija.getInstance().ucitajStavkeRacuna(iznajmljivanje);
+                    
                     ModelTabeleStavkaIznajmljivanja modelStavake = new ModelTabeleStavkaIznajmljivanja(stavke);
                     forma.getjTableStavkeIznajmljivanja().setModel(modelStavake);
                 }
                 
             }
-            
-        
         });
-        
-        
         
     }
 
@@ -96,6 +93,7 @@ public class PrikazIznajmljivanjaController {
                 
                 ModelTabeleIznejmljivanje model = (ModelTabeleIznejmljivanje) forma.getjTableIznajmljivanja().getModel();
                 Iznajmljivanje iznajmljivanjeZaIzmenu = model.getIznajmljivanja().get(selektovaniRed);
+                System.out.println("zaposelni : "+iznajmljivanjeZaIzmenu.getZaposleni());
                 /*if(!Cordinator.getInstance().getUlogovani().equals(iznajmljivanjeZaIzmenu.getZaposleni()) ){
                     JOptionPane.showMessageDialog(forma, "MOZES IZMANITI SAMO REZERVACIJE KOJE SI TI KREIRAO", "GRESKA", JOptionPane.ERROR_MESSAGE);
                     return;
@@ -104,6 +102,7 @@ public class PrikazIznajmljivanjaController {
                 ModelTabeleStavkaIznajmljivanja modelStavki = (ModelTabeleStavkaIznajmljivanja) forma.getjTableStavkeIznajmljivanja().getModel();
                 List<StavkaIznajmljivanja> stavke = modelStavki.getStavkeIznajmljivanja();
                 
+                /*
                 boolean zavrseno = true;
                 for (StavkaIznajmljivanja s : stavke) {
                     if(s.getDatumDo().after(new Date())){
@@ -117,7 +116,7 @@ public class PrikazIznajmljivanjaController {
                     JOptionPane.showMessageDialog(forma, "NE MOZES IZMENITI IZNAJMLJIVANJE KOJE JE U POPUNOSTI ZAVRSENO", "GRESKA", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                   
+                  */ 
                 Cordinator.getInstance().dodajParametar("iznajmljivanje", iznajmljivanjeZaIzmenu);
                 Cordinator.getInstance().dodajParametar("stavke", stavke);
                 Cordinator.getInstance().otvoriFormuAzurirajIznajmljivanje();

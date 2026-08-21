@@ -27,12 +27,13 @@ import view.FormaMod;
 import view.modelTabele.ModelTabeleStavkaIznajmljivanja;
 import java.time.LocalDate;
 import java.util.concurrent.TimeUnit;
+
 /**
  *
  * @author lukak
  */
 public class DodajIznajmljivanjeController {
-    
+
     private DodajIznajmljivanjeForma forma;
     private List<StavkaIznajmljivanja> stavke = new ArrayList<>();
     private List<ElektricnoVozilo> vozila = new ArrayList<>();
@@ -41,7 +42,6 @@ public class DodajIznajmljivanjeController {
     private Zaposleni zaposleni = cordinator.Cordinator.getInstance().getUlogovani();
     private Iznajmljivanje iznajmljivanjeZaIzmenu;
     private FormaMod modForme;
-   
 
     public DodajIznajmljivanjeController(DodajIznajmljivanjeForma forma) {
         this.forma = forma;
@@ -51,108 +51,102 @@ public class DodajIznajmljivanjeController {
     }
 
     private void addActionListeners() {
-        
+
         forma.dodajStavkuAddActionListeners(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                
+
                 Date datumOd = forma.getjDateChooserDatumOD().getDate();
                 Date datumDo = forma.getjDateChooserDatumDo().getDate();
-                
-                
-                if(datumOd == null){
+
+                if (datumOd == null) {
                     JOptionPane.showMessageDialog(forma, "NISTE UNELI DATUM OD", "GRESKA", JOptionPane.ERROR_MESSAGE);
-                    return ;
+                    return;
                 }
-                if(datumDo == null){
+                if (datumDo == null) {
                     JOptionPane.showMessageDialog(forma, "NISTE UNELI DATUM DO", "GRESKA", JOptionPane.ERROR_MESSAGE);
-                    return ;
+                    return;
                 }
-                
-                
-                
+
                 datumOd.setHours(0);
                 datumOd.setMinutes(0);
                 datumOd.setSeconds(0);
-                
 
                 datumDo.setHours(0);
                 datumDo.setMinutes(0);
                 datumDo.setSeconds(0);
-                
-                if(datumDo.before(datumOd) || datumDo.equals(datumOd)){
+
+                if (datumDo.before(datumOd) || datumDo.equals(datumOd)) {
                     JOptionPane.showMessageDialog(forma, "DATUM DO MORA BITI POSLE DATUMA OD", "GRESKA", JOptionPane.ERROR_MESSAGE);
-                    System.out.println(datumDo.before(datumOd) +"sdas");
-                    return ;
+                    System.out.println(datumDo.before(datumOd) + "sdas");
+                    return;
                 }
-                
-                
+
                 ElektricnoVozilo elektricnoVozilo = (ElektricnoVozilo) forma.getjComboBoxElektricnaVozila().getSelectedItem();
                 elektricnoVozilo.setStatus(StatusVozila.izdato);
                 int rb = -1;
-                
+
                 long brojMS = datumDo.getTime() - datumOd.getTime();
-                
+
                 int brojDana = (int) Math.round(brojMS / (1000.0 * 60 * 60 * 24));
                 System.out.println(brojDana);
-                double cena = brojDana* elektricnoVozilo.getCena();
-                
+                double cena = brojDana * elektricnoVozilo.getCena();
+
                 StavkaIznajmljivanja stavka = new StavkaIznajmljivanja(rb, datumOd, datumDo, cena, elektricnoVozilo);
                 stavke.add(stavka);
                 vozila.remove(elektricnoVozilo);
+                //ovde da ide add
                 vozilaZaPromenu.remove(elektricnoVozilo);
-                
-                
+                // vozilaZaPromenu.add(elektricnoVozilo);
+
                 prikaziFormu(modForme);
-                
-                
-                
+
             }
         });
-        
+
         forma.obrisiStavkuAddActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                
+
                 int selektovaniRed = forma.getjTableStavkeIznajmljivanja().getSelectedRow();
-                if(selektovaniRed == -1){
+                if (selektovaniRed == -1) {
                     JOptionPane.showMessageDialog(forma, "MORATE SELEKTOVATI STAVKU ZA BRISANJE", "GRESKA", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                
+
                 ModelTabeleStavkaIznajmljivanja model = (ModelTabeleStavkaIznajmljivanja) forma.getjTableStavkeIznajmljivanja().getModel();
                 StavkaIznajmljivanja stavka = model.getStavkeIznajmljivanja().get(selektovaniRed);
-                
-                if(stavka.getDatumDo().before(new Date())){
+
+                if (stavka.getDatumDo().before(new Date())) {
                     JOptionPane.showMessageDialog(forma, "NE MOZES OBRISATI STAVKU KOJA JE ZAVRSENA", "GRESKA", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                
+
                 ElektricnoVozilo evozilo = stavka.getVozilo();
                 evozilo.setStatus(StatusVozila.slobodno);
                 vozila.add(evozilo);
                 model.getStavkeIznajmljivanja().remove(selektovaniRed);
-                if(!vozilaZaPromenu.contains(stavka.getVozilo()))
+                if (!vozilaZaPromenu.contains(stavka.getVozilo())) {
                     vozilaZaPromenu.add(stavka.getVozilo());
+                    //vozilaZaPromenu.remove(stavka.getVozilo());
+                }
                 prikaziFormu(modForme);
             }
         });
-        
+
         forma.odustaniAddActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 forma.dispose();
             }
         });
-        
+
         forma.kreirajIznajmljivanjeAddActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                
-            
-                
+
                 Iznajmljivanje iznajmljivanje = new Iznajmljivanje();
-                
+
                 iznajmljivanje.setDatumIznajmljivanja(datumIznajmljivanja);
                 iznajmljivanje.setPoslovniPartner((PoslovniPartner) forma.getjComboBoxPoslovniPartneri().getSelectedItem());
                 iznajmljivanje.setZaposleni(zaposleni);
@@ -163,79 +157,76 @@ public class DodajIznajmljivanjeController {
                 }
                 System.out.println(ukupanIznos);
                 iznajmljivanje.setUkupanIznos(ukupanIznos);
-                
-                
-                try{
+
+                try {
                     komunikacija.Komunikacija.getInstance().dodajIznajmljivanje(iznajmljivanje);
                     JOptionPane.showMessageDialog(forma, "SISTEM JE ZAPAMTIO IZNAJMLJIVANJE", "USPEH", JOptionPane.INFORMATION_MESSAGE);
-                    
+
                     for (StavkaIznajmljivanja stavkaIznajmljivanja : stavke) {
                         ElektricnoVozilo evozilo = stavkaIznajmljivanja.getVozilo();
                         evozilo.setStatus(StatusVozila.izdato);
                         komunikacija.Komunikacija.getInstance().izmeniElektricnoVozilo(evozilo);
                     }
-                    
-                    
+
                     forma.dispose();
                     cordinator.Cordinator.getInstance().osveziGlavnuFormu();
 
-                }catch(Exception ex){
+                } catch (Exception ex) {
                     JOptionPane.showMessageDialog(forma, ex.getMessage(), "GRESKA", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                
+
             }
         });
-        
+
         forma.izmeniIznajmljivanjeAddActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-               
-                
-                if(forma.getjDateChooserDatumIznajmljivanja().getDate().after(new Date())){
+
+                if (forma.getjDateChooserDatumIznajmljivanja().getDate().after(new Date())) {
                     JOptionPane.showMessageDialog(forma, "DATUM IZNAJMLJIVANJA POGRESAN, U BUDUCNOSTI JE", "GRESKA", JOptionPane.ERROR_MESSAGE);
-                    return ;
+                    return;
                 }
-                
+
                 iznajmljivanjeZaIzmenu.setDatumIznajmljivanja(forma.getjDateChooserDatumIznajmljivanja().getDate());
                 iznajmljivanjeZaIzmenu.setPoslovniPartner((PoslovniPartner) forma.getjComboBoxPoslovniPartneri().getSelectedItem());
-                iznajmljivanjeZaIzmenu.setZaposleni(zaposleni);
+                //iznajmljivanjeZaIzmenu.setZaposleni(zaposleni);
                 iznajmljivanjeZaIzmenu.setStavkeIznajmljivanja(stavke);
                 double ukupanIznos = 0;
                 for (StavkaIznajmljivanja s : stavke) {
                     s.setIznajmljivanje(iznajmljivanjeZaIzmenu);
                     ukupanIznos += s.getCena();
+                    System.out.println(s.getVozilo().getStatus() + "lol");
                 }
-                
+
                 iznajmljivanjeZaIzmenu.setUkupanIznos(ukupanIznos);
-                
-                
-                try{
+
+                try {
                     komunikacija.Komunikacija.getInstance().izmeniIznajmljivanje(iznajmljivanjeZaIzmenu);
                     JOptionPane.showMessageDialog(forma, "SISTEM JE USPEO DA SACUVA IZNAJMLJIVANJE", "USPEH", JOptionPane.INFORMATION_MESSAGE);
-                    
+
                     for (StavkaIznajmljivanja stavkaIznajmljivanja : stavke) {
                         ElektricnoVozilo evozilo = stavkaIznajmljivanja.getVozilo();
-                        evozilo.setStatus(StatusVozila.izdato);
-                        komunikacija.Komunikacija.getInstance().izmeniElektricnoVozilo(evozilo);    
-                    }
-                    
-                    for (ElektricnoVozilo evozilo : vozilaZaPromenu) {
-                        evozilo.setStatus(StatusVozila.slobodno);
+                        //evozilo.setStatus(StatusVozila.izdato);
                         komunikacija.Komunikacija.getInstance().izmeniElektricnoVozilo(evozilo);
                     }
-                    
+
+                    for (ElektricnoVozilo evozilo : vozilaZaPromenu) {
+                        //evozilo.setStatus(StatusVozila.slobodno);
+                        komunikacija.Komunikacija.getInstance().izmeniElektricnoVozilo(evozilo);
+                    }
+
                     forma.dispose();
                     cordinator.Cordinator.getInstance().osveziGlavnuFormu();
 
-                }catch(Exception ex){
+                } catch (Exception ex) {
                     JOptionPane.showMessageDialog(forma, ex.getMessage(), "GRESKA", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-                
+
             }
         });
-        
+
     }
 
     public void prikaziFormu(FormaMod mod) {
@@ -252,75 +243,78 @@ public class DodajIznajmljivanjeController {
             default:
                 throw new AssertionError();
         }
-        
+
         forma.setVisible(true);
     }
 
     private void pripremiFormu() {
-        
+
         forma.getjButtonIzmeniIznajmljivanje().setVisible(false);
         List<PoslovniPartner> poslovniPartneri = komunikacija.Komunikacija.getInstance().ucitajPoslovnePartnere();
         for (PoslovniPartner p : poslovniPartneri) {
             forma.getjComboBoxPoslovniPartneri().addItem(p);
         }
-        
+
         forma.getjComboBoxElektricnaVozila().removeAllItems();
         for (ElektricnoVozilo v : vozila) {
-            if(v.getStatus() == StatusVozila.slobodno){
+            if (v.getStatus() == StatusVozila.slobodno) {
                 forma.getjComboBoxElektricnaVozila().addItem(v);
-                
+
             }
         }
-        
-        
+
         Date datumOd = new Date();
         forma.getjDateChooserDatumOD().setDate(datumOd);
         forma.getjDateChooserDatumOD().setEnabled(false);
-        
+
         ModelTabeleStavkaIznajmljivanja model = new ModelTabeleStavkaIznajmljivanja(stavke);
         forma.getjTableStavkeIznajmljivanja().setModel(model);
-        
-        
-        
+
         forma.getjDateChooserDatumIznajmljivanja().setDate(datumIznajmljivanja);
         forma.getjDateChooserDatumIznajmljivanja().setEnabled(false);
-        
+
     }
-    
-    
+
     private void pripremiFormuIzmena() {
-        
+
         forma.getjButtonKreirajIznajmljivanje().setVisible(false);
         iznajmljivanjeZaIzmenu = (Iznajmljivanje) Cordinator.getInstance().vratiParametar("iznajmljivanje");
-        
+
         List<PoslovniPartner> poslovniPartneri = komunikacija.Komunikacija.getInstance().ucitajPoslovnePartnere();
         for (PoslovniPartner p : poslovniPartneri) {
             forma.getjComboBoxPoslovniPartneri().addItem(p);
         }
         forma.getjComboBoxPoslovniPartneri().setSelectedItem(iznajmljivanjeZaIzmenu.getPoslovniPartner());
-        
+
         forma.getjDateChooserDatumIznajmljivanja().setDate(iznajmljivanjeZaIzmenu.getDatumIznajmljivanja());
-        
+
         forma.getjComboBoxElektricnaVozila().removeAllItems();
+        
+
+        List<ElektricnoVozilo> slobodnaVozila = new ArrayList<>();
+
         for (ElektricnoVozilo v : vozila) {
-            if(v.getStatus() == StatusVozila.slobodno){
-                forma.getjComboBoxElektricnaVozila().addItem(v);
-                
+            if (v.getStatus() == StatusVozila.slobodno) {
+                slobodnaVozila.add(v);
             }
         }
-        
+
+        for (ElektricnoVozilo v : slobodnaVozila) {
+            forma.getjComboBoxElektricnaVozila().addItem(v);
+        }
+
         /*
         Date datumOd = new Date();
         forma.getjDateChooserDatumOD().setDate(datumOd);
         forma.getjDateChooserDatumOD().setEnabled(false);
-        */
+         */
         stavke = (List<StavkaIznajmljivanja>) Cordinator.getInstance().vratiParametar("stavke");
+        for (StavkaIznajmljivanja stavkaIznajmljivanja : stavke) {
+            System.out.println(stavkaIznajmljivanja.getVozilo().getStatus());
+        }
         ModelTabeleStavkaIznajmljivanja model = new ModelTabeleStavkaIznajmljivanja(stavke);
         forma.getjTableStavkeIznajmljivanja().setModel(model);
-        
-        
-        
-        
+
     }
 
     private void addMouseListeners() {
@@ -330,16 +324,13 @@ public class DodajIznajmljivanjeController {
                 int selektovaniRed = forma.getjTableStavkeIznajmljivanja().getSelectedRow();
                 ModelTabeleStavkaIznajmljivanja model = (ModelTabeleStavkaIznajmljivanja) forma.getjTableStavkeIznajmljivanja().getModel();
                 StavkaIznajmljivanja stavka = model.getStavkeIznajmljivanja().get(selektovaniRed);
-                
+
                 forma.getjComboBoxElektricnaVozila().setSelectedItem(stavka.getVozilo());
                 forma.getjDateChooserDatumDo().setDate(stavka.getDatumDo());
                 forma.getjDateChooserDatumOD().setDate(stavka.getDatumOd());
             }
-            
-            
+
         });
     }
-    
-    
-    
+
 }

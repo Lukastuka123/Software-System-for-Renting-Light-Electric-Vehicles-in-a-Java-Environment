@@ -25,6 +25,7 @@ public class DbRepositoryGeneric implements DbRepository<ApstraktnaDomenskaKlasa
         try {
             
             String upit = "Select * from "+ param.vratiNazivTabele();
+            
             if(uslov != null)
                 upit += uslov;
             System.out.println(upit);
@@ -44,15 +45,25 @@ public class DbRepositoryGeneric implements DbRepository<ApstraktnaDomenskaKlasa
     }
 
     @Override
-    public void add(ApstraktnaDomenskaKlasa param) {
+    public int add(ApstraktnaDomenskaKlasa param) {
+        int key = -1;
         try {
             String upit = "insert into "+ param.vratiNazivTabele() + "(" + param.vratiKoloneZaUbacivanje() + ") values(" + param.vratiVrednostiZaUbacivanje() +")";
+            System.out.println(upit);
             Statement st = DbConnectionFactory.getInstance().getConnection().createStatement();
-            st.executeUpdate(upit);
+            st.executeUpdate(upit,Statement.RETURN_GENERATED_KEYS);
+            
+            ResultSet rs = st.getGeneratedKeys();
+            
+            if(rs.next()){
+                key = rs.getInt(1);
+            }
             st.close();
+            
         } catch (SQLException ex) {
             Logger.getLogger(DbRepositoryGeneric.class.getName()).log(Level.SEVERE, null, ex);
         }
+        return key;
     }
 
     @Override

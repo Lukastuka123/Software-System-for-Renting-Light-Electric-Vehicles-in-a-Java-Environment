@@ -24,16 +24,23 @@ public class DodajIznajmljivanjeOperacija extends ApstraktnaGenerickaOperacija {
     @Override
     protected void izvrsiOperaciju(Object objekat, String kljic) throws Exception {
         iznajmljivanje = (Iznajmljivanje)objekat;
-        broker.add(iznajmljivanje);
+        int id = broker.add(iznajmljivanje);
         
-        int id = Controller.getInstance().vratiSledeciIdIznajmljivanja();
+        
         iznajmljivanje.setIdIznajmljivanje(id);
+       
         List<StavkaIznajmljivanja> listaStavki = iznajmljivanje.getStavkeIznajmljivanja();
+        int rbStavke = 1;
+        
+        DodajStavkuIznajmljivanjaOperacija operacija = new DodajStavkuIznajmljivanjaOperacija();
         for (StavkaIznajmljivanja stavka : listaStavki) {
             stavka.setIznajmljivanje(iznajmljivanje);
+            stavka.setRb(rbStavke);
+            rbStavke++;
+            operacija.izvrsi(stavka, null);
         }
         
-        Controller.getInstance().dodajStavkeIznajmljivanja(listaStavki);
+        
     }
     
 }

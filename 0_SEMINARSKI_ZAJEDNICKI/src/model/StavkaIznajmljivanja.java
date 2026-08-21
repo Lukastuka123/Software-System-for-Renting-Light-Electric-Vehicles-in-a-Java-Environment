@@ -9,13 +9,14 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
  * @author lukak
  */
-public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa{
-    
+public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa {
+
     private Iznajmljivanje iznajmljivanje;
     private int rb;
     private Date datumOd;
@@ -36,7 +37,7 @@ public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa{
     }
 
     public StavkaIznajmljivanja(int rb, Date datumOd, Date datumDo, double cena, ElektricnoVozilo vozilo) {
-        
+
         this.rb = rb;
         this.datumOd = datumOd;
         this.datumDo = datumDo;
@@ -84,8 +85,6 @@ public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa{
         this.cena = cena;
     }
 
-   
-
     public ElektricnoVozilo getVozilo() {
         return vozilo;
     }
@@ -96,8 +95,32 @@ public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa{
 
     @Override
     public String toString() {
-        return iznajmljivanje + ""+ rb +  vozilo ;
-        
+        return iznajmljivanje + "" + rb + vozilo;
+
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 5;
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final StavkaIznajmljivanja other = (StavkaIznajmljivanja) obj;
+        if (this.rb != other.rb) {
+            return false;
+        }
+        return Objects.equals(this.iznajmljivanje, other.iznajmljivanje);
     }
 
     @Override
@@ -108,48 +131,62 @@ public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa{
     @Override
     public List<ApstraktnaDomenskaKlasa> vratiListu(ResultSet rs) throws Exception {
         List<ApstraktnaDomenskaKlasa> stavkeRacuna = new ArrayList<>();
-        
-        while(rs.next()){
+
+        while (rs.next()) {
+
+            int idIznajmljivanja = rs.getInt("stavkaiznajmljivanja.iznajmljivanje");
+            String korisnickoIme = rs.getString("zaposleni.korisnickoime");
+            String sifra = rs.getString("zaposleni.sifra");
+            int ppId = rs.getInt("iznajmljivanje.poslovnipartner");
+            PoslovniPartner poslovniPartner = new PoslovniPartner();
+            poslovniPartner.setIdPoslovniPartner(ppId);
+            Zaposleni zaposleni = new Zaposleni();
+            zaposleni.setKorisnickoIme(korisnickoIme);
+            zaposleni.setSifra(sifra);
             
             int rb = rs.getInt("stavkaiznajmljivanja.rb");
             Date datumOd = rs.getDate("stavkaiznajmljivanja.datumOd");
             Date datumDo = rs.getDate("stavkaiznajmljivanja.datumDo");
             int cenaStavke = rs.getInt("stavkaiznajmljivanja.cena");
-            
+
             int id = rs.getInt("elektricnovozilo.idVozila");
             String naziv = rs.getString("elektricnovozilo.naziv");
-            
+
             String k = rs.getString("elektricnovozilo.kategorija");
             KategorijaVozila kategorija = KategorijaVozila.valueOf(k);
-            
+
             int cena = rs.getInt("elektricnovozilo.cena");
             double snaga = rs.getDouble("elektricnovozilo.snagaUKW");
             int kapacitetBaterije = rs.getInt("elektricnovozilo.kapacitetBaterije");
-            
+
             String s = rs.getString("elektricnovozilo.status");
             StatusVozila status = StatusVozila.valueOf(s);
-            
+
             ElektricnoVozilo vozilo = new ElektricnoVozilo(id, naziv, kategorija, cena, snaga, kapacitetBaterije, status);
+
+            Iznajmljivanje i = new Iznajmljivanje();
+            i.setIdIznajmljivanje(idIznajmljivanja);
+            i.setPoslovniPartner(poslovniPartner);
+            i.setZaposleni(zaposleni);
             
-            StavkaIznajmljivanja stavka = new StavkaIznajmljivanja(rb, datumOd, datumDo, cena, vozilo);
+            StavkaIznajmljivanja stavka = new StavkaIznajmljivanja(i,rb, datumOd, datumDo, cenaStavke, vozilo);
             stavkeRacuna.add(stavka);
         }
-        
-        
+
         return stavkeRacuna;
     }
 
     @Override
     public String vratiKoloneZaUbacivanje() {
-        return "iznajmljivanje,datumOd,datumDo,cena,vozilo";
+        return "rb,iznajmljivanje,datumOd,datumDo,cena,vozilo";
     }
 
     @Override
     public String vratiVrednostiZaUbacivanje() {
         java.sql.Date sqlDatumOd = new java.sql.Date(datumOd.getTime());
         java.sql.Date sqlDatumDo = new java.sql.Date(datumDo.getTime());
-        
-        return iznajmljivanje.getIdIznajmljivanje() + ",'" + sqlDatumOd + "','" + sqlDatumDo + "'," + cena + "," + vozilo.getIdVozila();
+
+        return rb + "," + iznajmljivanje.getIdIznajmljivanje() + ",'" + sqlDatumOd + "','" + sqlDatumDo + "'," + cena + "," + vozilo.getIdVozila();
     }
 
     @Override
@@ -166,12 +203,7 @@ public class StavkaIznajmljivanja implements ApstraktnaDomenskaKlasa{
     public String vratiVrednostiZaIzmenu() {
         java.sql.Date sqlDatumOd = new java.sql.Date(datumOd.getTime());
         java.sql.Date sqlDatumDo = new java.sql.Date(datumDo.getTime());
-        return "'iznajmljivanje =" + iznajmljivanje.getIdIznajmljivanje() + ",rb =" + rb + ",datumOd ='" + sqlDatumOd + "',datumDo ='" + sqlDatumDo + "',cena =" + cena  + ",vozio =" + vozilo.getIdVozila();
+        return "'iznajmljivanje =" + iznajmljivanje.getIdIznajmljivanje() + ",rb =" + rb + ",datumOd ='" + sqlDatumOd + "',datumDo ='" + sqlDatumDo + "',cena =" + cena + ",vozio =" + vozilo.getIdVozila();
     }
-    
-    
 
-    
-    
-    
 }
