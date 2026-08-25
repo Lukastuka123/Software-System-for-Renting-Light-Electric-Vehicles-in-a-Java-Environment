@@ -150,7 +150,6 @@ public class Controller {
 
     public void dodajIznajmljivanje(Iznajmljivanje i) throws Exception {
         DodajIznajmljivanjeOperacija operacija = new DodajIznajmljivanjeOperacija();
-        System.out.println("ajze");
         operacija.izvrsi(i, null);
     }
 

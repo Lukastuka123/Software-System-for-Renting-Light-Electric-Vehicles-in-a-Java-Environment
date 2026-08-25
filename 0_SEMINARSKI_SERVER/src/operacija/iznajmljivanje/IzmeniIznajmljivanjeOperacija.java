@@ -34,37 +34,35 @@ public class IzmeniIznajmljivanjeOperacija extends ApstraktnaGenerickaOperacija 
 
     @Override
     protected void izvrsiOperaciju(Object objekat, String kljic) throws Exception {
+        
         Iznajmljivanje iznajmljivanje = (Iznajmljivanje) objekat;
-
-        for (StavkaIznajmljivanja stavkaIznajmljivanja : iznajmljivanje.getStavkeIznajmljivanja()) {
-            System.out.println(stavkaIznajmljivanja.getIznajmljivanje());
-        }
         broker.edit(iznajmljivanje);
-
+        
         UcitajStavkeIznajmljivanjaOperacija ucitajStavke = new UcitajStavkeIznajmljivanjaOperacija();
         ucitajStavke.izvrsi(null, iznajmljivanje.getIdIznajmljivanje() + "");
 
         List<StavkaIznajmljivanja> stavkeIzBaze = ucitajStavke.getStavke();
         List<StavkaIznajmljivanja> stavkeNove = iznajmljivanje.getStavkeIznajmljivanja();
 
-        List<Integer> redniBrojevi = new ArrayList<>();
+        List<Integer> slobodniRedniBrojevi = new ArrayList<>();
 
         ObrisiStavkuiznajmljivanjaOperacija obrisiStavku = new ObrisiStavkuiznajmljivanjaOperacija();
         for (StavkaIznajmljivanja stavkaIznajmljivanja : stavkeIzBaze) {
             if (!stavkeNove.contains(stavkaIznajmljivanja)) {
-                redniBrojevi.add(stavkaIznajmljivanja.getRb());
+                slobodniRedniBrojevi.add(stavkaIznajmljivanja.getRb());
                 obrisiStavku.izvrsi(stavkaIznajmljivanja, kljic);
 
             }
         }
 
         int poslednjiRb = 1;
+        
         DodajStavkuIznajmljivanjaOperacija dodajStavku = new DodajStavkuIznajmljivanjaOperacija();
         for (StavkaIznajmljivanja stavkaIznajmljivanja : stavkeNove) {
             if (!stavkeIzBaze.contains(stavkaIznajmljivanja)) {
-                if (redniBrojevi.size() != 0) {
-                    stavkaIznajmljivanja.setRb(redniBrojevi.get(0));
-                    redniBrojevi.remove(0);
+                if (slobodniRedniBrojevi.size() != 0) {
+                    stavkaIznajmljivanja.setRb(slobodniRedniBrojevi.get(0));
+                    slobodniRedniBrojevi.remove(0);
                     dodajStavku.izvrsi(stavkaIznajmljivanja, kljic);
                     poslednjiRb = dodajStavku.getRb();
                 } else {

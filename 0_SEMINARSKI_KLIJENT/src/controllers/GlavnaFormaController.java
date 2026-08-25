@@ -69,6 +69,7 @@ public class GlavnaFormaController {
                 ElektricnoVozilo vozilo = model.getVozila().get(red);
                 vozilo.setStatus(StatusVozila.slobodno);
                 try{
+                    System.out.println("uso u try");
                     komunikacija.Komunikacija.getInstance().izmeniElektricnoVozilo(vozilo);
                     JOptionPane.showMessageDialog(gf, "VOZILO JE USPESNO PREUZETO", "USPEH", JOptionPane.INFORMATION_MESSAGE);
                     otvoriFormu();

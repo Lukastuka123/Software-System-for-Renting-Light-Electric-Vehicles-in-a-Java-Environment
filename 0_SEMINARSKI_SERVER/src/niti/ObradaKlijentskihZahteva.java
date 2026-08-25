@@ -62,7 +62,6 @@ public class ObradaKlijentskihZahteva extends Thread {
 
                         zaposleni = (Zaposleni) zahtev.getParametar();
                         if (server.Server.getInstance().getKlijenti().contains(this)) {
-                            System.out.println("da");
                             odgovor.setOdgovor(new Zaposleni());
                         } else {
                             zaposleni = Controller.getInstance().login(zaposleni);
@@ -181,9 +180,6 @@ public class ObradaKlijentskihZahteva extends Thread {
                     case UCITAJ_IZNAJMLJIVANJA:
                         List<Iznajmljivanje> iznajmljivanja = Controller.getInstance().ucitajIznajmljivanja();
                         odgovor.setOdgovor(iznajmljivanja);
-                        for (Iznajmljivanje iznajmljivanje : iznajmljivanja) {
-                            System.out.println(iznajmljivanje);
-                        }
                         break;
                     case UCITAJ_STAVKE_RACUNA:
                         Iznajmljivanje iznajmljivanje = (Iznajmljivanje) zahtev.getParametar();
@@ -215,7 +211,7 @@ public class ObradaKlijentskihZahteva extends Thread {
                             odgovor.setOdgovor(null);
                             
                         } catch (Exception e) {
-                            System.out.println(e);
+                            //System.out.println(e);
                             odgovor.setOdgovor(e);
                         }
                         break;
@@ -246,7 +242,7 @@ public class ObradaKlijentskihZahteva extends Thread {
             main.Main.sf.pripremiTabelu();
             s.close();
         } catch (Exception ex) {
-            System.out.println("ovde");
+            //System.out.println("ovde");
             ex.printStackTrace();
         }
         interrupt();
