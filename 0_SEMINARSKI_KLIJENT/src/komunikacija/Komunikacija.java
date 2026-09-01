@@ -4,6 +4,7 @@
  */
 package komunikacija;
 
+import Util.UtilProp;
 import java.io.IOException;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ public class Komunikacija {
     private Socket socket;
     private Posiljalac posiljalac;
     private Primalac primalac;
+    private UtilProp util = new UtilProp();
     
     private static Komunikacija instance;
     public static Komunikacija getInstance(){
@@ -36,7 +38,8 @@ public class Komunikacija {
     
     public void konekcija(){
         try {
-            socket = new Socket("localhost", 9000);
+            int port = Integer.parseInt(util.getPort());
+            socket = new Socket(util.getAdresa(), port);
             posiljalac = new Posiljalac(socket);
             primalac = new Primalac(socket);
         } catch (IOException ex) {
